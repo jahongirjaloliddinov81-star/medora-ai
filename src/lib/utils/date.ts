@@ -33,3 +33,11 @@ export function daysAgo(n: number, from = new Date()): Date {
   d.setDate(d.getDate() - n);
   return d;
 }
+
+export function ageInMonths(birthDate: string | undefined, nowArg?: Date): number | undefined {
+  if (!birthDate) return undefined;
+  const b = new Date(birthDate);
+  if (Number.isNaN(b.getTime())) return undefined;
+  const now = nowArg ?? new Date();
+  return Math.max(0, (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth()) - (now.getDate() < b.getDate() ? 1 : 0));
+}

@@ -177,12 +177,14 @@ export function OnboardingFlow() {
               <div>
                 <h2 className="mb-4 text-lg font-semibold">{t("onboarding.choose.title")}</h2>
                 <div className="grid gap-3 md:grid-cols-2">
+                  {snap.mode !== "cloud" && (
                   <button type="button" onClick={startDemo} className="group rounded-[var(--radius-lg)] border border-violet/30 bg-violet/[0.06] p-5 text-left transition-colors hover:border-violet/50">
                     <Sparkles className="mb-4 size-6 text-violet" aria-hidden />
                     <p className="font-semibold">{t("onboarding.choose.demo")}</p>
                     <p className="mt-1 text-[13px] leading-relaxed text-text-2">{t("onboarding.choose.demoBody")}</p>
                     <Badge tone="violet" className="mt-4">{t("common.demo")}</Badge>
                   </button>
+                  )}
                   <button type="button" onClick={() => setStep("basics")} className="group rounded-[var(--radius-lg)] border border-line bg-surface p-5 text-left transition-colors hover:border-primary/40">
                     <Database className="mb-4 size-6 text-primary" aria-hidden />
                     <p className="font-semibold">{t("onboarding.choose.fresh")}</p>

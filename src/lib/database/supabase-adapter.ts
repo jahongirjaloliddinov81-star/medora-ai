@@ -121,6 +121,7 @@ export class SupabaseAdapter implements PersistenceAdapter {
           : s.preferences.consent,
       };
     }
+    this.lastConsentAt = s.preferences.consent.updatedAt;
     s.profiles = (profiles ?? []).map(rowToProfile);
     s.activeProfileId = s.profiles.find((p) => p.relationship === "self")?.id ?? s.profiles[0]?.id ?? null;
 
@@ -179,7 +180,11 @@ export class SupabaseAdapter implements PersistenceAdapter {
     if (error) throw error;
   }
 
+  private lastConsentAt: string | null = null;
+
   async savePreferences(p: UserPreferences, account: AccountProfile): Promise<void> {
+    if (this.lastConsentAt !== null && this.lastConsentAt !== p.consent.updatedAt) await this.recordConsent(p.consent.storeHealthData, p.consent.aiProcessing);
+    this.lastConsentAt = p.consent.updatedAt;
     await Promise.all([
       this.client.from("user_preferences").upsert({ user_id: this.userId, locale: p.locale, country: p.country, units: p.units, onboarded: p.onboarded }),
       this.client.from("profiles").upsert({ id: this.userId, preferred_name: account.preferredName }),
