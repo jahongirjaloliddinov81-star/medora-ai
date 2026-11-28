@@ -28,7 +28,7 @@ const fresnelFragment = /* glsl */ `
   void main() {
     float f = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), uPower);
     vec3 col = mix(uBase, uRim, f);
-    gl_FragColor = vec4(col, (0.22 + f * 0.85) * uOpacity);
+    gl_FragColor = vec4(col * (1.0 + f * 0.35), (0.3 + f * 0.9) * uOpacity);
   }
 `;
 
@@ -39,7 +39,7 @@ function useFresnelMaterial(opacity: number, depthWrite: boolean) {
         vertexShader: fresnelVertex,
         fragmentShader: fresnelFragment,
         uniforms: {
-          uBase: { value: new THREE.Color("#0f1a2a") },
+          uBase: { value: new THREE.Color("#13233a") },
           uRim: { value: new THREE.Color("#53D8E8") },
           uOpacity: { value: opacity },
           uPower: { value: 2.1 },

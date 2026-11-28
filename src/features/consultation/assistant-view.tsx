@@ -191,10 +191,10 @@ export function AssistantView() {
       </section>
 
       <aside className="space-y-5" aria-label={t("assistant.riskNow")}>
-        <RiskPanel level={c.state.risk} />
+        {!empty && <RiskPanel level={c.state.risk} />}
         <Card className="p-5">
-          <p className="flex items-center gap-2 text-[14px] font-semibold">
-            <ShieldCheck className="size-4 text-success" aria-hidden /> {t("assessment.rulesBased")}
+          <p className="flex items-start gap-2 text-[14px] font-semibold">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /> {t("assessment.rulesBased")}
           </p>
           <div className="mt-4 space-y-2">
             <Button variant="secondary" className="w-full" leftIcon={<ClipboardList className="size-4" />} onClick={openSummary} disabled={empty}>

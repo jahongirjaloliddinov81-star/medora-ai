@@ -47,7 +47,7 @@ export function AreaMetric({ data, color = "#53D8E8", unit = "", domain, referen
   return (
     <div role="img" aria-label={ariaLabel} className="h-full w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
           <defs>
             <linearGradient id={`g-${id}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={color} stopOpacity={0.32} />
@@ -56,7 +56,7 @@ export function AreaMetric({ data, color = "#53D8E8", unit = "", domain, referen
           </defs>
           <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
           <XAxis dataKey="label" tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={12} />
-          <YAxis domain={domain ?? ["auto", "auto"]} tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+          <YAxis domain={domain ?? ["auto", "auto"]} tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
           {reference && <ReferenceLine y={reference.y} stroke="#FFBF69" strokeDasharray="4 4" strokeOpacity={0.6} label={reference.label ? { value: reference.label, fill: "#FFBF69", fontSize: 10, position: "insideTopRight" } : undefined} />}
           <Tooltip contentStyle={tooltipStyle} cursor={{ stroke: "rgba(255,255,255,0.15)" }} formatter={(v) => [`${v}${unit}`, ""]} separator="" />
           <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2.2} fill={`url(#g-${id})`} dot={{ r: 3, fill: "#080B12", stroke: color, strokeWidth: 2 }} activeDot={{ r: 5 }} isAnimationActive />
@@ -70,10 +70,10 @@ export function BarMetric({ data, color = "#8A83FF", unit = "", ariaLabel, domai
   return (
     <div role="img" aria-label={ariaLabel} className="h-full w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
           <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
           <XAxis dataKey="label" tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} minTickGap={8} />
-          <YAxis domain={domain ?? [0, "auto"]} tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} width={44} />
+          <YAxis domain={domain ?? [0, "auto"]} tick={{ fill: "#6f7b8f", fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
           <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} formatter={(v) => [`${v}${unit}`, ""]} separator="" />
           <Bar dataKey="value" fill={color} radius={[6, 6, 2, 2]} maxBarSize={28} />
         </BarChart>

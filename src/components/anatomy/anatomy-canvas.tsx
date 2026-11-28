@@ -13,8 +13,8 @@ export interface AnatomyCanvasHandle {
   reset: () => void;
 }
 
-const TARGET = new THREE.Vector3(0, 0.92, 0);
-const DIST = 2.35;
+const TARGET = new THREE.Vector3(0, 0.9, 0);
+const DIST = 3.05;
 
 /** Lives inside the Canvas so it can own the camera animation and the orbit controls. */
 const CameraController = forwardRef<AnatomyCanvasHandle>(function CameraController(_, ref) {
@@ -30,18 +30,18 @@ const CameraController = forwardRef<AnatomyCanvasHandle>(function CameraControll
 
   useImperativeHandle(ref, () => ({
     setView: (view) => {
-      desired.current = new THREE.Vector3(0, TARGET.y + 0.08, view === "front" ? DIST : -DIST);
+      desired.current = new THREE.Vector3(0, TARGET.y + 0.02, view === "front" ? DIST : -DIST);
       controls.current?.target.copy(TARGET);
     },
     zoom: (factor) => {
       const c = controls.current;
       if (!c) return;
       const offset = new THREE.Vector3().subVectors(c.object.position, c.target);
-      const len = THREE.MathUtils.clamp(offset.length() * factor, 0.9, 3.6);
+      const len = THREE.MathUtils.clamp(offset.length() * factor, 0.9, 4.2);
       desired.current = new THREE.Vector3().copy(c.target).add(offset.setLength(len));
     },
     reset: () => {
-      desired.current = new THREE.Vector3(0, TARGET.y + 0.08, DIST);
+      desired.current = new THREE.Vector3(0, TARGET.y + 0.02, DIST);
       controls.current?.target.copy(TARGET);
     },
   }));
@@ -52,7 +52,7 @@ const CameraController = forwardRef<AnatomyCanvasHandle>(function CameraControll
       target={TARGET}
       enablePan={false}
       minDistance={0.9}
-      maxDistance={3.6}
+      maxDistance={4.2}
       rotateSpeed={0.7}
       zoomSpeed={0.7}
       minPolarAngle={0.35}
@@ -68,7 +68,7 @@ export const AnatomyCanvas = forwardRef<AnatomyCanvasHandle, BodySceneProps & { 
     <Canvas
       className={className}
       dpr={[1, 1.75]}
-      camera={{ position: [0, TARGET.y + 0.08, DIST], fov: 38, near: 0.05, far: 20 }}
+      camera={{ position: [0, TARGET.y + 0.02, DIST], fov: 38, near: 0.05, far: 20 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onPointerMissed={() => (document.body.style.cursor = "")}
     >

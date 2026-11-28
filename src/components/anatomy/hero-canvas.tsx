@@ -46,8 +46,8 @@ function Particles({ count = 160 }: { count?: number }) {
 
 export default function HeroCanvas({ lite = false }: { lite?: boolean }) {
   return (
-    <Canvas dpr={lite ? 1 : [1, 1.75]} camera={{ position: [0, 1.0, 2.55], fov: 36 }} gl={{ antialias: !lite, alpha: true }} frameloop="always">
-      <group position={[0, 0.05, 0]}>
+    <Canvas dpr={lite ? 1 : [1, 1.75]} camera={{ position: [0, 0.06, 2.75], fov: 36 }} gl={{ antialias: !lite, alpha: true }} frameloop="always">
+      <group position={[0, -0.88, 0]}>
         <Rig lite={lite}>
           <BodyScene interactive={false} showNerves showScan={!lite} pulseRegion="left-temple" />
           {!lite && <Particles />}
