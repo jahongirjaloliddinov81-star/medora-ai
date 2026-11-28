@@ -186,6 +186,8 @@ export interface DoctorReport {
   includeSections: ReportSection[];
   questionsForDoctor: string[];
   notes?: string;
+  /** AI-generated neutral overview (always labelled as AI in the document). */
+  aiOverview?: string;
 }
 
 export type ReportSection =

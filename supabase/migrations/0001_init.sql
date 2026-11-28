@@ -199,6 +199,7 @@ create table public.doctor_reports (
   include_sections text[] not null default '{}',
   questions_for_doctor text[] not null default '{}',
   notes text check (char_length(notes) <= 4000),
+  ai_overview text check (char_length(ai_overview) <= 2000),
   created_at timestamptz not null default now()
 );
 create index doctor_reports_profile_idx on public.doctor_reports (profile_id, created_at desc);

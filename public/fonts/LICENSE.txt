@@ -1,0 +1,4 @@
+Noto Sans (Regular, Bold) — Copyright 2022 The Noto Project Authors.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Source: https://github.com/notofonts/latin-greek-cyrillic
+Used for PDF export (Latin, Uzbek and Cyrillic glyph coverage).

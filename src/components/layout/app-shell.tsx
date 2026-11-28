@@ -16,6 +16,7 @@ import { useSnapshot, useStoreStatus } from "@/lib/database/client";
 import { getSupabase } from "@/lib/database/supabase-client";
 import { getCountry } from "@/config/countries";
 import { cn } from "@/lib/utils/cn";
+import { ReminderNotifier } from "@/features/medication/use-reminder-notifications";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
@@ -151,6 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t("nav.skipToContent")}
       </a>
 
+      <ReminderNotifier />
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] border-r border-line bg-surface/60 backdrop-blur-xl lg:block">
         <SidebarContent />

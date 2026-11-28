@@ -34,7 +34,7 @@ const FIELDS: Partial<Record<CollectionName, Record<string, string>>> = {
   wellness: { profileId: "profile_id", waterMl: "water_ml", sleepHours: "sleep_hours", movementMinutes: "movement_minutes" },
   assessments: { profileId: "profile_id", createdAt: "created_at", aiPossibilities: "ai_possibilities", nextSteps: "next_steps" },
   consultations: { profileId: "profile_id", createdAt: "created_at", updatedAt: "updated_at" },
-  reports: { profileId: "profile_id", createdAt: "created_at", mainConcern: "main_concern", assessmentIds: "assessment_ids", includeSections: "include_sections", questionsForDoctor: "questions_for_doctor" },
+  reports: { profileId: "profile_id", createdAt: "created_at", mainConcern: "main_concern", assessmentIds: "assessment_ids", includeSections: "include_sections", questionsForDoctor: "questions_for_doctor", aiOverview: "ai_overview" },
 };
 
 function toRow(collection: CollectionName, obj: Row): Row {

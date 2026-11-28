@@ -129,7 +129,9 @@ p { text-wrap: pretty; }
 @media print {
   html, body { background: #fff !important; color: #0b1220 !important; }
   .no-print { display: none !important; }
-  .print-area { box-shadow: none !important; border: none !important; }
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; box-shadow: none !important; border: none !important; padding: 0 !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
