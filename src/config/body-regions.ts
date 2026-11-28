@@ -51,15 +51,15 @@ export const BODY_REGIONS: BodyRegion[] = [
   { id: "back-neck", group: "neck", view: "back", layer: "external", shapes: [e([0, 1.48, -0.042], [0.036, 0.038, 0.018])] },
 
   // CHEST
-  { id: "left-chest", group: "chest", view: "front", layer: "external", shapes: [e([0.098, 1.3, 0.1], [0.062, 0.075, 0.03])] },
-  { id: "center-chest", group: "chest", view: "front", layer: "external", shapes: [e([0, 1.29, 0.112], [0.03, 0.085, 0.025])] },
-  { id: "right-chest", group: "chest", view: "front", layer: "external", shapes: [e([-0.098, 1.3, 0.1], [0.062, 0.075, 0.03])] },
+  { id: "left-chest", group: "chest", view: "front", layer: "external", shapes: [e([0.098, 1.3, 0.1], [0.066, 0.095, 0.032])] },
+  { id: "center-chest", group: "chest", view: "front", layer: "external", shapes: [e([0, 1.29, 0.112], [0.034, 0.1, 0.027])] },
+  { id: "right-chest", group: "chest", view: "front", layer: "external", shapes: [e([-0.098, 1.3, 0.1], [0.066, 0.095, 0.032])] },
 
   // ABDOMEN
-  { id: "upper-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0, 1.1, 0.1], [0.058, 0.045, 0.03])] },
-  { id: "lower-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0, 0.965, 0.098], [0.058, 0.045, 0.03])] },
-  { id: "left-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0.105, 1.03, 0.092], [0.045, 0.085, 0.03])] },
-  { id: "right-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([-0.105, 1.03, 0.092], [0.045, 0.085, 0.03])] },
+  { id: "upper-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0, 1.12, 0.098], [0.062, 0.075, 0.03])] },
+  { id: "lower-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0, 0.965, 0.098], [0.062, 0.08, 0.03])] },
+  { id: "left-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([0.108, 1.05, 0.09], [0.05, 0.13, 0.032])] },
+  { id: "right-abdomen", group: "abdomen", view: "front", layer: "external", shapes: [e([-0.108, 1.05, 0.09], [0.05, 0.13, 0.032])] },
 
   // BACK
   { id: "upper-back", group: "back", view: "back", layer: "external", shapes: [e([0, 1.31, -0.1], [0.13, 0.075, 0.03])] },
