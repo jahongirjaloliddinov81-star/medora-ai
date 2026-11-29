@@ -55,6 +55,9 @@ function NotConfigured() {
 }
 
 const loginSchema = z.object({ email: z.string().trim().email(), password: z.string().min(8) });
+/** Mirrors the Supabase auth policy: at least 8 characters with letters and digits. */
+const strongPassword = z.string().min(8).max(72).regex(/[A-Za-z]/).regex(/[0-9]/);
+export const isStrongPassword = (p: string) => strongPassword.safeParse(p).success;
 
 export function LoginForm() {
   const { t } = useI18n();
@@ -115,7 +118,7 @@ export function LoginForm() {
 }
 
 const signupSchema = z
-  .object({ name: z.string().trim().min(1).max(80), email: z.string().trim().email(), password: z.string().min(8), confirm: z.string() })
+  .object({ name: z.string().trim().min(1).max(80), email: z.string().trim().email(), password: strongPassword, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"] });
 
 export function SignupForm() {
@@ -216,7 +219,7 @@ export function ResetPasswordForm() {
 
   const update = async () => {
     const supabase = getSupabase();
-    if (!supabase || password.length < 8) return setStatus("error");
+    if (!supabase || !isStrongPassword(password)) return setStatus("error");
     setStatus("busy");
     const { error } = await supabase.auth.updateUser({ password });
     if (error) return setStatus("error");

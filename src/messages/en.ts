@@ -205,7 +205,7 @@ export const en = {
     signupSubtitle: "It takes less than a minute.",
     email: "Email",
     password: "Password",
-    passwordHint: "At least 8 characters.",
+    passwordHint: "At least 8 characters, including letters and numbers.",
     confirmPassword: "Confirm password",
     name: "Preferred name",
     signIn: "Sign in",
@@ -230,7 +230,7 @@ export const en = {
     notConfiguredBody: "This deployment has no authentication service configured. You can use demo mode or keep your own data on this device only.",
     errors: {
       invalidEmail: "Enter a valid email address.",
-      shortPassword: "Use at least 8 characters.",
+      shortPassword: "Use at least 8 characters with both letters and numbers.",
       mismatch: "Passwords do not match.",
       nameRequired: "Tell us what to call you.",
       generic: "Something went wrong. Please try again.",
