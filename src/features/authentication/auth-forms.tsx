@@ -62,6 +62,7 @@ export const isStrongPassword = (p: string) => strongPassword.safeParse(p).succe
 export function LoginForm() {
   const { t } = useI18n();
   const router = useRouter();
+  const linkError = useSyncExternalStore(noopSubscribe, () => /error_code=otp_expired|error=access_denied/.test(window.location.hash), () => false);
   const [error, setError] = useState<string | null>(null);
   const form = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const { errors, isSubmitting } = form.formState;
@@ -94,6 +95,7 @@ export function LoginForm() {
       ) : (
         <>
           <form onSubmit={submit} noValidate className="space-y-4">
+            {linkError && <Alert tone="warning">{t("auth.linkExpired")}</Alert>}
             {error && <Alert tone="danger">{error}</Alert>}
             <Field label={t("auth.email")} htmlFor="l-email" error={errors.email && t("auth.errors.invalidEmail")}>
               <Input id="l-email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...form.register("email")} />
@@ -275,28 +277,100 @@ export function ResetPasswordForm() {
 
 export function VerifyEmail() {
   const { t } = useI18n();
-  const email = useSyncExternalStore(noopSubscribe, readPendingEmail, () => "");
-  const [sent, setSent] = useState(false);
+  const router = useRouter();
+  const pendingEmail = useSyncExternalStore(noopSubscribe, readPendingEmail, () => "");
+  const [emailInput, setEmailInput] = useState("");
+  const email = pendingEmail || emailInput.trim();
+  const [code, setCode] = useState("");
+  const [status, setStatus] = useState<"idle" | "verifying" | "error" | "expired" | "done">("idle");
+  const [cooldown, setCooldown] = useState(0);
+  const [resendState, setResendState] = useState<"idle" | "sent" | "limited">("idle");
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [cooldown]);
+
+  const verify = async (token: string) => {
+    const supabase = getSupabase();
+    if (!supabase || !/^\d{6}$/.test(token) || !email) return setStatus("error");
+    setStatus("verifying");
+    // A 6-digit code avoids links being "used up" by email security scanners (e.g. Gmail).
+    const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+    if (error || !data.session) return setStatus(/expired/i.test(error?.message ?? "") ? "expired" : "error");
+    setStatus("done");
+    try {
+      sessionStorage.removeItem(PENDING_EMAIL_KEY);
+    } catch {
+      /* ignore */
+    }
+    const { onboarded } = await attachSession(data.session);
+    router.replace(onboarded ? "/dashboard" : "/onboarding");
+  };
+
+  const resend = async () => {
+    const supabase = getSupabase();
+    if (!supabase || !email || cooldown > 0) return;
+    const { error } = await supabase.auth.resend({ type: "signup", email });
+    setResendState(error ? "limited" : "sent");
+    setCooldown(60);
+  };
+
   return (
-    <AuthLayout title={t("auth.verifyTitle")} footer={<Link href="/login" className="text-primary hover:underline">{t("auth.signIn")}</Link>}>
-      <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 text-center">
-        <MailCheck className="mx-auto size-10 text-primary" aria-hidden />
-        <p className="mt-4 text-[15px] leading-relaxed text-text-2">{t("auth.verifyBody")}</p>
-        {email && <p className="mt-2 font-mono text-[13px] text-text">{email}</p>}
-        {isSupabaseConfigured && email && (
-          <Button
-            variant="secondary"
-            className="mt-5"
-            disabled={sent}
-            onClick={async () => {
-              await getSupabase()?.auth.resend({ type: "signup", email });
-              setSent(true);
-            }}
-          >
-            {sent ? t("common.done") : t("auth.verifyResend")}
+    <AuthLayout title={t("auth.verifyTitle")} subtitle={t("auth.codeSubtitle")} footer={<Link href="/login" className="text-primary hover:underline">{t("auth.signIn")}</Link>}>
+      {!isSupabaseConfigured ? (
+        <NotConfigured />
+      ) : (
+        <form
+          className="space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void verify(code);
+          }}
+        >
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4">
+            <MailCheck className="size-6 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0 text-[13px] leading-relaxed text-text-2">
+              {t("auth.codeSentTo")}
+              {pendingEmail && <span className="block truncate font-mono text-text">{pendingEmail}</span>}
+            </div>
+          </div>
+          {!pendingEmail && (
+            <Field label={t("auth.email")} htmlFor="v-email">
+              <Input id="v-email" type="email" autoComplete="email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} />
+            </Field>
+          )}
+          <Field label={t("auth.code")} htmlFor="v-code" hint={t("auth.codeHint")} error={status === "error" ? t("auth.codeInvalid") : status === "expired" ? t("auth.codeExpired") : undefined}>
+            <Input
+              id="v-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => {
+                const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setCode(v);
+                if (status === "error" || status === "expired") setStatus("idle");
+                if (v.length === 6) void verify(v);
+              }}
+              placeholder="000000"
+              className="h-14 text-center font-mono text-[24px] tracking-[0.5em]"
+            />
+          </Field>
+          <Button type="submit" size="lg" className="w-full" loading={status === "verifying" || status === "done"} disabled={code.length !== 6}>
+            {t("auth.verifyCode")}
           </Button>
-        )}
-      </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+            <span className="text-text-3">{t("auth.codeSpam")}</span>
+            <Button variant="ghost" size="sm" disabled={!email || cooldown > 0} onClick={() => void resend()}>
+              {cooldown > 0 ? t("auth.resendIn", { s: cooldown }) : t("auth.verifyResend")}
+            </Button>
+          </div>
+          {resendState === "sent" && <Alert tone="success">{t("auth.codeResent")}</Alert>}
+          {resendState === "limited" && <Alert tone="warning">{t("auth.codeRateLimited")}</Alert>}
+        </form>
+      )}
     </AuthLayout>
   );
 }
