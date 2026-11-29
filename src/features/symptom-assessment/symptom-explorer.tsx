@@ -46,6 +46,15 @@ export function SymptomExplorer() {
     if (showEmergency) window.scrollTo({ top: 0 });
   }, [showEmergency]);
 
+  const onPickRegion = (id: string, structure: string | null) => {
+    const adding = !selectedIds.includes(id);
+    a.pickRegion(id, structure);
+    if (adding || structure) {
+      setFocused(id);
+      if (!isDesktop) setSheetOpen(true);
+    }
+  };
+
   const onToggleRegion = (id: string) => {
     const adding = !selectedIds.includes(id);
     a.toggleRegion(id);
@@ -155,9 +164,15 @@ export function SymptomExplorer() {
       <AnimatePresence mode="wait">
         <motion.div key={a.step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}>
           {a.step === "regions" && (
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-              <Card className="flex min-h-[560px] flex-col p-4 md:p-5">
-                <RegionSelector selected={selectedIds} onToggle={onToggleRegion} />
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <Card className="p-3 md:p-4">
+                <RegionSelector
+                  selectedRegions={selectedIds}
+                  selectedStructures={a.input.regions.flatMap((r) => r.structures ?? [])}
+                  defaultSex={profile?.sex === "female" ? "female" : "male"}
+                  onPick={onPickRegion}
+                  onToggleRegion={onToggleRegion}
+                />
               </Card>
               <div className="space-y-4">
                 <Card className="p-5">

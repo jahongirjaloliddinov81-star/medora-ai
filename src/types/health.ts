@@ -117,6 +117,8 @@ export type PainType =
 
 export interface RegionDetail {
   regionId: string;
+  /** Anatomical structures picked on the 3D model (Open Anatomy 3D catalog keys). */
+  structures?: string[];
   sensation: Sensation;
   intensity: number; // 1-10
   painType?: PainType;

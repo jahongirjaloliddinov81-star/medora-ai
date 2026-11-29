@@ -6,6 +6,7 @@ import { PAIN_TYPES, SENSATIONS } from "@/config/symptoms";
 import { useI18n } from "@/lib/localization/i18n";
 import { ChipToggle, Field, Input, Segmented, Slider, Textarea, Button } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
+import { structureLabel } from "@/lib/anatomy/catalog";
 
 export function RegionDetailPanel({ detail, onChange, onRemove }: { detail: RegionDetail; onChange: (patch: Partial<RegionDetail>) => void; onRemove: () => void }) {
   const { t } = useI18n();
@@ -19,6 +20,16 @@ export function RegionDetailPanel({ detail, onChange, onRemove }: { detail: Regi
           {t("anatomy.removeRegion")}
         </Button>
       </div>
+      {detail.structures && detail.structures.length > 0 && (
+        <div className="-mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="text-[12px] text-text-3">{t("anatomy.structures")}:</span>
+          {detail.structures.map((k) => (
+            <span key={k} className="rounded-full border border-primary/25 bg-primary/[0.07] px-2.5 py-0.5 text-[12px] text-primary">
+              {structureLabel(k)}
+            </span>
+          ))}
+        </div>
+      )}
 
       <Field label={t("anatomy.sensation")}>
         <div className="flex flex-wrap gap-2">

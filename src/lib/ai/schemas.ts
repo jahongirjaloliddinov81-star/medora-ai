@@ -59,6 +59,7 @@ export type DoctorReportNarrative = z.infer<typeof doctorReportNarrativeSchema>;
 
 const regionInputSchema = z.object({
   regionId: z.string().max(64),
+  structures: z.array(z.string().max(64)).max(20).optional(),
   sensation: z.string().max(32),
   intensity: z.number().int().min(1).max(10),
   painType: z.string().max(32).optional(),

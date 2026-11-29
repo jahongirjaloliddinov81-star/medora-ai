@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LanguageSelect } from "@/components/navigation/language-select";
-import { BodyMap2D } from "@/components/anatomy/body-map-2d";
+import { AnatomyRender } from "@/components/anatomy/anatomy-render";
 import { useI18n } from "@/lib/localization/i18n";
 
 export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
@@ -32,7 +32,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
         <div className="absolute top-1/4 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
         <div className="relative flex h-full flex-col items-center justify-center p-12">
           <div className="h-[460px]">
-            <BodyMap2D view="front" decorative className="drop-shadow-[0_0_40px_rgba(83,216,232,0.25)]" />
+            <AnatomyRender view="muscles" alt="" className="h-full w-[300px]" />
           </div>
           <div className="surface-glass mt-8 flex items-center gap-3 rounded-2xl border border-line px-4 py-3">
             <ShieldCheck className="size-5 text-success" />

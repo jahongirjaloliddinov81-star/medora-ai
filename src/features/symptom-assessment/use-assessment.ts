@@ -37,8 +37,8 @@ export function useAssessment(profile: FamilyProfile | undefined) {
   const [started, setStarted] = useState<string | undefined>();
 
   const safety: SafetyResult = useMemo(
-    () => evaluateSafety(buildSafetyContext({ ...input, severity: severityTouched ? input.severity : input.severity }, profile), { final: step === "result" }),
-    [input, profile, step, severityTouched],
+    () => evaluateSafety(buildSafetyContext(input, profile), { final: step === "result" }),
+    [input, profile, step],
   );
 
   const questions: InterviewQuestion[] = useMemo(
@@ -48,6 +48,18 @@ export function useAssessment(profile: FamilyProfile | undefined) {
 
   const toggleRegion = useCallback((id: string) => {
     setInput((s) => (s.regions.some((r) => r.regionId === id) ? { ...s, regions: s.regions.filter((r) => r.regionId !== id) } : { ...s, regions: [...s.regions, newRegionDetail(id)] }));
+  }, []);
+
+  /** Click on the 3D model: adds the region, or adds the structure to an already selected region. */
+  const pickRegion = useCallback((id: string, structure: string | null) => {
+    setInput((s) => {
+      const existing = s.regions.find((r) => r.regionId === id);
+      if (!existing) return { ...s, regions: [...s.regions, { ...newRegionDetail(id), structures: structure ? [structure] : undefined }] };
+      if (structure && !existing.structures?.includes(structure)) {
+        return { ...s, regions: s.regions.map((r) => (r.regionId === id ? { ...r, structures: [...(r.structures ?? []), structure] } : r)) };
+      }
+      return { ...s, regions: s.regions.filter((r) => r.regionId !== id) };
+    });
   }, []);
 
   const updateRegion = useCallback((id: string, patch: Partial<RegionDetail>) => {
@@ -79,5 +91,5 @@ export function useAssessment(profile: FamilyProfile | undefined) {
     setStarted(undefined);
   }, []);
 
-  return { input, step, setStep, safety, questions, toggleRegion, updateRegion, toggleSymptom, patch, answer, reset, started, setStartedOption, severityTouched };
+  return { input, step, setStep, safety, questions, toggleRegion, pickRegion, updateRegion, toggleSymptom, patch, answer, reset, started, setStartedOption, severityTouched };
 }

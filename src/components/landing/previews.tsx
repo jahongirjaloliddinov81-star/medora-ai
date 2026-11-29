@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Area, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip as RTooltip } from "recharts";
 import { ArrowRight, Check, Eye, FileDown, Globe2, Lock, Pill, ShieldAlert, Siren, Users } from "lucide-react";
 import { useI18n } from "@/lib/localization/i18n";
-import { BodyMap2D } from "@/components/anatomy/body-map-2d";
+import { AnatomyRender } from "@/components/anatomy/anatomy-render";
+import { ANATOMY_ATTRIBUTION_URL } from "@/lib/anatomy/catalog";
 import { COUNTRY_LIST } from "@/config/countries";
 import { LinkButton } from "@/components/ui";
 import { Logo } from "@/components/brand/logo";
@@ -15,30 +16,24 @@ import { cn } from "@/lib/utils/cn";
 
 export function AnatomyPreview() {
   const { t } = useI18n();
-  const [selected, setSelected] = useState<string[]>(["left-temple"]);
-  const [view, setView] = useState<"front" | "back">("front");
-  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const [view, setView] = useState<"front" | "muscles" | "organs">("muscles");
   return (
     <section className="py-20 md:py-28">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-4 md:px-8 lg:grid-cols-2">
         <Reveal className="order-2 lg:order-1">
           <div className="relative mx-auto flex h-[520px] max-w-[420px] items-center justify-center rounded-[var(--radius-xl)] border border-line bg-surface/50 p-6">
             <div className="bg-grid absolute inset-0 rounded-[var(--radius-xl)] opacity-60" aria-hidden />
-            <div className="absolute top-4 left-4 z-10 inline-flex rounded-xl border border-line bg-bg/70 p-1 text-[12px]">
-              {(["front", "back"] as const).map((v) => (
+            <div className="absolute top-4 left-1/2 z-10 inline-flex -translate-x-1/2 rounded-xl border border-line bg-bg/70 p-1 text-[12px]">
+              {(["front", "muscles", "organs"] as const).map((v) => (
                 <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("rounded-lg px-3 py-1", view === v ? "bg-surface-3 text-text" : "text-text-3")}>
-                  {t(`anatomy.${v}`)}
+                  {t(`anatomy.layers.${v === "front" ? "skin" : v}`)}
                 </button>
               ))}
             </div>
-            <BodyMap2D view={view} selected={selected} onToggle={toggle} labelFor={(id) => t(`regions.${id}`)} className="relative max-h-full" />
-            <div className="absolute right-4 bottom-4 left-4 z-10 flex flex-wrap gap-1.5">
-              {selected.map((id) => (
-                <span key={id} className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[12px] text-primary">
-                  {t(`regions.${id}`)}
-                </span>
-              ))}
-            </div>
+            <AnatomyRender view={view} alt={t(`anatomy.layers.${view === "front" ? "skin" : view}`)} className="relative h-full w-full" />
+            <a href={ANATOMY_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer" className="absolute right-4 bottom-3 z-10 text-[10px] text-text-3 hover:text-text-2">
+              {t("anatomy.credit")}
+            </a>
           </div>
         </Reveal>
         <Reveal className="order-1 lg:order-2">

@@ -1,16 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight, Languages, ShieldCheck, Lock, Activity, ScanLine } from "lucide-react";
 import { LinkButton } from "@/components/ui";
 import { useI18n } from "@/lib/localization/i18n";
-import { useRenderTier } from "@/hooks/use-device";
-import { BodyMap2D } from "@/components/anatomy/body-map-2d";
+import { AnatomyRender } from "@/components/anatomy/anatomy-render";
 import { useSnapshot } from "@/lib/database/client";
-
-const HeroCanvas = dynamic(() => import("@/components/anatomy/hero-canvas"), { ssr: false });
 
 function FloatingChip({ className, icon, label, value, tone = "primary", delay = 0 }: { className: string; icon: React.ReactNode; label: string; value: string; tone?: "primary" | "success" | "violet"; delay?: number }) {
   const toneCls = { primary: "text-primary", success: "text-success", violet: "text-[#b3aeff]" }[tone];
@@ -33,7 +29,6 @@ function FloatingChip({ className, icon, label, value, tone = "primary", delay =
 export function Hero() {
   const { t } = useI18n();
   const snap = useSnapshot();
-  const tier = useRenderTier();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const visualY = useTransform(scrollYProgress, [0, 1], [0, 120]);
@@ -94,13 +89,8 @@ export function Hero() {
           <div className="absolute inset-[8%] rounded-full border border-primary/10" />
           <div className="absolute inset-[18%] rounded-full border border-dashed border-violet/15" />
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, ease: [0.2, 0.7, 0.2, 1] }} className="absolute inset-0">
-            {tier === "full" || tier === "lite" ? (
-              <HeroCanvas lite={tier === "lite"} />
-            ) : tier === "none" ? (
-              <div className="flex h-full items-center justify-center p-10">
-                <BodyMap2D view="front" decorative className="max-h-full drop-shadow-[0_0_40px_rgba(83,216,232,0.25)]" />
-              </div>
-            ) : null}
+            <AnatomyRender view="muscles" priority alt="" className="h-full w-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.55)]" />
+            <div className="pointer-events-none absolute inset-x-[20%] bottom-[2%] h-10 rounded-[50%] bg-primary/10 blur-2xl" />
           </motion.div>
           <FloatingChip className="top-[14%] -left-4" icon={<ScanLine className="size-4" />} label={t("landing.hero.chipRegion")} value={t("landing.hero.chipRegionValue")} />
           <FloatingChip className="top-[46%] -right-6" icon={<Activity className="size-4" />} label={t("landing.hero.chipPain")} value="4 / 10" tone="violet" delay={0.15} />
