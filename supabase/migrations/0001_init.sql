@@ -268,3 +268,11 @@ create policy "owner access" on public.consultation_messages for all to authenti
   with check (exists (select 1 from public.consultation_sessions s where s.id = session_id and public.owns_profile(s.profile_id)));
 
 revoke execute on function public.owns_profile(uuid) from anon;
+
+-- ───────────────────────── API access ─────────────────────────
+-- Explicit grants so the Data API works even when "Grant API access to new tables
+-- automatically" is off. Row Level Security above still decides which rows each user sees.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke all on all tables in schema public from anon;
+grant execute on function public.owns_profile(uuid) to authenticated;
