@@ -10,7 +10,8 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return errorResponse("forbidden", 403);
   const limited = limit(req, "account-delete", 3);
   if (limited) return limited;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  // Legacy service-role key or the newer `sb_secret_…` key — both have admin rights.
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.SUPABASE_SECRET_KEY?.trim();
   if (!publicEnv.supabaseUrl || !publicEnv.supabaseAnonKey || !serviceKey) return errorResponse("not-configured", 501);
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return errorResponse("unauthorized", 401);
