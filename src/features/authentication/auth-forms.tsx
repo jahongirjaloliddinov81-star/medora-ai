@@ -138,6 +138,11 @@ export function SignupForm() {
       options: { data: { preferred_name: v.name }, emailRedirectTo: `${window.location.origin}/login` },
     });
     if (err) return setError(t("auth.errors.generic"));
+    // Supabase returns a user without identities when the email is already registered
+    // (no email is sent, to avoid revealing accounts). Point the person to sign-in instead.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return setError(t("auth.errors.alreadyRegistered"));
+    }
     if (data.session) {
       await attachSession(data.session);
       router.replace("/onboarding");
