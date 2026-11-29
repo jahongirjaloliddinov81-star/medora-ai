@@ -12,7 +12,8 @@ const emptyToUndefined = (v: string | undefined) => (v && v.trim() ? v.trim() : 
 
 export const publicEnv = publicSchema.parse({
   supabaseUrl: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_URL),
-  supabaseAnonKey: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  // The Supabase–Vercel integration may name the public key ANON_KEY or PUBLISHABLE_KEY.
+  supabaseAnonKey: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ?? emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
   mapTileUrl: emptyToUndefined(process.env.NEXT_PUBLIC_MAP_TILE_URL),
   mapAttribution: emptyToUndefined(process.env.NEXT_PUBLIC_MAP_ATTRIBUTION),
 });
