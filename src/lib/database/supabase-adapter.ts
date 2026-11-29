@@ -4,7 +4,7 @@ import { emptySnapshot, type CollectionName, type PersistenceAdapter, type Profi
 
 /**
  * Supabase persistence. All access goes through the user's session, so Row Level
- * Security (see supabase/migrations/0001_init.sql) enforces ownership on the server.
+ * Security (see supabase/migrations/20261128000000_init.sql) enforces ownership on the server.
  * The service-role key is never used here.
  */
 

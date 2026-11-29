@@ -1,0 +1,11 @@
+# Supabase project configuration (used by the Supabase GitHub integration and CLI).
+# Database schema lives in ./migrations and is applied automatically on pushes to `main`.
+project_id = "medora-ai"
+
+[api]
+enabled = true
+schemas = ["public"]
+
+[auth]
+site_url = "https://medora-ai-theta.vercel.app"
+additional_redirect_urls = ["https://medora-ai-theta.vercel.app/**", "http://localhost:3000/**"]

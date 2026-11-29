@@ -54,7 +54,7 @@ next 16, react 19, tailwindcss 4, framer-motion, lucide-react, three + @react-th
 
 ## 4. Database (Supabase / Postgres)
 
-See `supabase/migrations/0001_init.sql`. Ownership model:
+See `supabase/migrations/20261128000000_init.sql`. Ownership model:
 
 ```
 auth.users 1─1 profiles (account owner)
