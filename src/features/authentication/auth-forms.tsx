@@ -298,7 +298,7 @@ export function VerifyEmail() {
     setStatus("verifying");
     // A 6-digit code avoids links being "used up" by email security scanners (e.g. Gmail).
     const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
-    if (error || !data.session) return setStatus(/expired/i.test(error?.message ?? "") ? "expired" : "error");
+    if (error || !data.session) return setStatus("error");
     setStatus("done");
     try {
       sessionStorage.removeItem(PENDING_EMAIL_KEY);
@@ -332,7 +332,7 @@ export function VerifyEmail() {
           <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4">
             <MailCheck className="size-6 shrink-0 text-primary" aria-hidden />
             <div className="min-w-0 text-[13px] leading-relaxed text-text-2">
-              {t("auth.codeSentTo")}
+              {pendingEmail ? t("auth.codeSentTo") : t("auth.codeEnterEmail")}
               {pendingEmail && <span className="block truncate font-mono text-text">{pendingEmail}</span>}
             </div>
           </div>
