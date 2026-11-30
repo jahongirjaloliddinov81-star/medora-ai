@@ -9,10 +9,10 @@ import { NAV_ITEMS, MOBILE_NAV, type NavItem } from "@/config/navigation";
 import { Logo } from "@/components/brand/logo";
 import { ProfileSwitcher } from "@/components/navigation/profile-switcher";
 import { LanguageSelect } from "@/components/navigation/language-select";
-import { Drawer, IconButton } from "@/components/ui";
-import { Badge, Spinner } from "@/components/ui/primitives";
+import { Button, Drawer, IconButton } from "@/components/ui";
+import { Alert, Badge, Spinner } from "@/components/ui/primitives";
 import { useI18n } from "@/lib/localization/i18n";
-import { useSnapshot, useStoreStatus } from "@/lib/database/client";
+import { getStore, useSnapshot, useStoreStatus, useSyncState } from "@/lib/database/client";
 import { getSupabase } from "@/lib/database/supabase-client";
 import { getCountry } from "@/config/countries";
 import { cn } from "@/lib/utils/cn";
@@ -115,9 +115,32 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 function ModeBadge({ mode }: { mode: string }) {
   const { t } = useI18n();
+  const sync = useSyncState();
+  if (mode === "cloud" && sync === "error")
+    return (
+      <button type="button" onClick={() => getStore().retrySync()} title={t("common.syncErrorHint")} className="rounded-full focus-visible:outline-2 focus-visible:outline-primary">
+        <Badge tone="warning" dot>{t("common.syncError")}</Badge>
+      </button>
+    );
+  if (mode === "cloud" && sync === "saving") return <Badge tone="primary" dot>{t("common.syncSaving")}</Badge>;
   if (mode === "demo") return <Badge tone="violet" dot>{t("common.demo")}</Badge>;
   if (mode === "cloud") return <Badge tone="success" dot>{t("common.cloudMode")}</Badge>;
   return <Badge tone="neutral">{t("common.localMode")}</Badge>;
+}
+
+/** Shown when a signed-in account's data could not be loaded (never treated as "no data"). */
+export function LoadFailedScreen() {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-dvh items-center justify-center px-4">
+      <Alert tone="warning" title={t("common.loadFailedTitle")} className="max-w-md">
+        <p>{t("common.loadFailedBody")}</p>
+        <Button className="mt-3" size="sm" onClick={() => window.location.reload()}>
+          {t("common.retry")}
+        </Button>
+      </Alert>
+    </div>
+  );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -132,6 +155,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "ready" && !snap.preferences.onboarded) router.replace("/onboarding");
   }, [status, snap.preferences.onboarded, router]);
+
+  if (status === "error") return <LoadFailedScreen />;
 
   if (status !== "ready" || !snap.preferences.onboarded) {
     return (

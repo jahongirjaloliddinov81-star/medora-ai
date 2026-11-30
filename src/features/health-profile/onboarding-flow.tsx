@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useForm } from "react-hook-form";
@@ -8,11 +8,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, ArrowRight, Database, Info, Plus, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { Button, Card, Checkbox, Field, Input, Segmented, Select, Switch, Badge, useToast } from "@/components/ui";
+import { Button, Card, Checkbox, Field, Input, Segmented, Select, Switch, Badge, Spinner, useToast } from "@/components/ui";
 import { LanguageSelect } from "@/components/navigation/language-select";
+import { LoadFailedScreen } from "@/components/layout/app-shell";
 import { useI18n, LOCALES } from "@/lib/localization/i18n";
-import { getStore, useSnapshot } from "@/lib/database/client";
-import { createDemoSnapshot } from "@/lib/database/demo-seed";
+import { getStore, useSnapshot, useStoreStatus } from "@/lib/database/client";
+import { startDemo as startDemoMode } from "@/features/authentication/auth-actions";
 import { COUNTRY_LIST } from "@/config/countries";
 import { createId } from "@/lib/utils/id";
 import { cn } from "@/lib/utils/cn";
@@ -77,6 +78,7 @@ export function OnboardingFlow() {
   const router = useRouter();
   const toast = useToast();
   const snap = useSnapshot();
+  const status = useStoreStatus();
   const [step, setStep] = useState<"choose" | "basics" | "health" | "consent">("choose");
   const [basics, setBasics] = useState<Basics | null>(null);
   const [allergies, setAllergies] = useState<string[]>([]);
@@ -95,7 +97,7 @@ export function OnboardingFlow() {
   });
 
   const startDemo = () => {
-    getStore().replace(createDemoSnapshot(locale));
+    startDemoMode(locale);
     router.replace("/dashboard");
   };
 
@@ -144,6 +146,22 @@ export function OnboardingFlow() {
 
   const stepIndex = { choose: -1, basics: 0, health: 1, consent: 2 }[step];
   const sexWatch = form.watch("sex");
+
+  // A signed-in account that is already set up (e.g. opened on a new device) goes
+  // straight to its dashboard instead of creating a second profile.
+  const alreadySetUp = status === "ready" && snap.mode === "cloud" && snap.preferences.onboarded && snap.profiles.length > 0;
+  useEffect(() => {
+    if (alreadySetUp) router.replace("/dashboard");
+  }, [alreadySetUp, router]);
+
+  if (status === "error") return <LoadFailedScreen />;
+  if (status !== "ready" || alreadySetUp) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center">
+        <Spinner label={t("common.loading")} />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-dvh overflow-hidden">

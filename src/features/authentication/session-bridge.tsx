@@ -3,44 +3,51 @@
 import { useEffect } from "react";
 import { getSupabase } from "@/lib/database/supabase-client";
 import { getStore } from "@/lib/database/client";
-import { SupabaseAdapter } from "@/lib/database/supabase-adapter";
-import { BrowserAdapter } from "@/lib/database/browser-adapter";
-import { emptySnapshot } from "@/lib/database/types";
+import { attachSession, detachSession } from "./auth-actions";
 
 /**
- * Connects the health store to Supabase when a user is signed in.
- * Without Supabase configuration this component does nothing and the app
- * keeps using browser storage (demo / local modes).
+ * Decides where the health store loads from when the app starts:
+ * - signed in  → the account's Supabase data (RLS-protected), on every device;
+ * - signed out → this browser's storage (local / demo modes).
+ * The store stays in `loading` until that choice is made and the data is in, so a
+ * signed-in user on a new device is never sent to onboarding by mistake.
  */
 export function SupabaseSessionBridge() {
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase) return;
     const store = getStore();
+    const supabase = getSupabase();
+    if (!supabase) {
+      if (store.status === "loading") void store.init();
+      return;
+    }
 
-    const attach = async (userId: string, email?: string) => {
-      const adapter = new SupabaseAdapter(supabase, userId, email);
-      store.setAdapter(adapter);
-      try {
-        const snap = await adapter.load();
-        if (snap) store.replace(snap);
-      } catch {
-        // Keep the current state; the UI shows data from memory.
-      }
-    };
-
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void attach(data.session.user.id, data.session.user.email);
-    });
+    let cancelled = false;
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (cancelled) return;
+        if (data.session) void attachSession(data.session);
+        else if (store.status === "loading") void store.init();
+      })
+      .catch(() => {
+        if (!cancelled && store.status === "loading") void store.init();
+      });
 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) void attach(session.user.id, session.user.email);
-      if (event === "SIGNED_OUT") {
-        store.setAdapter(new BrowserAdapter());
-        store.replace(emptySnapshot());
-      }
+      // A signed-in user exploring the demo stays in the demo until they leave it.
+      if (event === "SIGNED_IN" && session && store.mode !== "demo") void attachSession(session);
+      if (event === "SIGNED_OUT") detachSession();
     });
-    return () => sub.subscription.unsubscribe();
+
+    // Changes made while offline are re-sent as soon as the connection returns.
+    const online = () => store.retrySync();
+    window.addEventListener("online", online);
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+      window.removeEventListener("online", online);
+    };
   }, []);
   return null;
 }

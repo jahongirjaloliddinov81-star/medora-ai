@@ -103,12 +103,18 @@ export class SupabaseAdapter implements PersistenceAdapter {
 
   async load(): Promise<Snapshot | null> {
     const s = emptySnapshot("cloud");
-    const [{ data: account }, { data: prefs }, { data: consent }, { data: profiles }] = await Promise.all([
+    const [accountRes, prefsRes, consentRes, profilesRes] = await Promise.all([
       this.client.from("profiles").select("*").eq("id", this.userId).maybeSingle(),
       this.client.from("user_preferences").select("*").eq("user_id", this.userId).maybeSingle(),
       this.client.from("consent_records").select("*").eq("user_id", this.userId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
       this.client.from("family_profiles").select("*").order("created_at"),
     ]);
+    // A failed read must never look like "this account has no data".
+    for (const r of [accountRes, prefsRes, consentRes, profilesRes]) if (r.error) throw r.error;
+    const account = accountRes.data;
+    const prefs = prefsRes.data;
+    const consent = consentRes.data;
+    const profiles = profilesRes.data;
     s.account = { preferredName: (account?.preferred_name as string) ?? "", email: this.email };
     if (prefs) {
       s.preferences = {
@@ -127,7 +133,8 @@ export class SupabaseAdapter implements PersistenceAdapter {
 
     const entries = await Promise.all(
       (Object.keys(TABLE) as CollectionName[]).map(async (c) => {
-        const { data } = await this.client.from(TABLE[c]).select("*");
+        const { data, error } = await this.client.from(TABLE[c]).select("*");
+        if (error) throw error;
         return [c, (data ?? []).map((r) => fromRow(c, r as Row))] as const;
       }),
     );
@@ -135,7 +142,8 @@ export class SupabaseAdapter implements PersistenceAdapter {
 
     // Consultation messages live in their own table.
     if (s.data.consultations.length) {
-      const { data: msgs } = await this.client.from("consultation_messages").select("*").order("created_at");
+      const { data: msgs, error } = await this.client.from("consultation_messages").select("*").order("created_at");
+      if (error) throw error;
       const bySession = new Map<string, ConsultationSession["messages"]>();
       for (const m of msgs ?? []) {
         const list = bySession.get(m.session_id) ?? [];
@@ -156,11 +164,13 @@ export class SupabaseAdapter implements PersistenceAdapter {
     if (error) throw error;
     if (collection === "consultations") {
       const session = row as unknown as ConsultationSession;
-      await this.client.from("consultation_messages").delete().eq("session_id", session.id);
+      const del = await this.client.from("consultation_messages").delete().eq("session_id", session.id);
+      if (del.error) throw del.error;
       if (session.messages.length) {
-        await this.client.from("consultation_messages").insert(
+        const { error: insErr } = await this.client.from("consultation_messages").insert(
           session.messages.map((m) => ({ id: m.id, session_id: session.id, role: m.role, kind: m.kind ?? null, content: m.content, meta: m.meta ?? null, created_at: m.createdAt })),
         );
+        if (insErr) throw insErr;
       }
     }
   }
@@ -185,18 +195,21 @@ export class SupabaseAdapter implements PersistenceAdapter {
   async savePreferences(p: UserPreferences, account: AccountProfile): Promise<void> {
     if (this.lastConsentAt !== null && this.lastConsentAt !== p.consent.updatedAt) await this.recordConsent(p.consent.storeHealthData, p.consent.aiProcessing);
     this.lastConsentAt = p.consent.updatedAt;
-    await Promise.all([
+    const results = await Promise.all([
       this.client.from("user_preferences").upsert({ user_id: this.userId, locale: p.locale, country: p.country, units: p.units, onboarded: p.onboarded }),
       this.client.from("profiles").upsert({ id: this.userId, preferred_name: account.preferredName }),
     ]);
+    for (const r of results) if (r.error) throw r.error;
   }
 
   async recordConsent(storeHealthData: boolean, aiProcessing: boolean): Promise<void> {
-    await this.client.from("consent_records").insert({ user_id: this.userId, store_health_data: storeHealthData, ai_processing: aiProcessing });
+    const { error } = await this.client.from("consent_records").insert({ user_id: this.userId, store_health_data: storeHealthData, ai_processing: aiProcessing });
+    if (error) throw error;
   }
 
   async clear(): Promise<void> {
     // Deleting family profiles cascades to every health record.
-    await this.client.from("family_profiles").delete().eq("owner_id", this.userId);
+    const { error } = await this.client.from("family_profiles").delete().eq("owner_id", this.userId);
+    if (error) throw error;
   }
 }

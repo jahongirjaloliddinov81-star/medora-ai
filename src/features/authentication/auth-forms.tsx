@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/localization/i18n";
 import { getSupabase } from "@/lib/database/supabase-client";
 import { isSupabaseConfigured } from "@/config/env";
 import { attachSession, PENDING_EMAIL_KEY, startDemo } from "./auth-actions";
+import { signupErrorKey } from "./auth-errors";
 
 function DemoPanel() {
   const { t, locale } = useI18n();
@@ -73,8 +74,9 @@ export function LoginForm() {
     if (!supabase) return;
     const { data, error: err } = await supabase.auth.signInWithPassword({ email: v.email, password: v.password });
     if (err || !data.session) return setError(err?.message?.toLowerCase().includes("invalid") ? t("auth.errors.invalidCredentials") : t("auth.errors.generic"));
-    const { onboarded } = await attachSession(data.session);
-    router.replace(onboarded ? "/dashboard" : "/onboarding");
+    const { loaded, onboarded } = await attachSession(data.session);
+    // If loading failed, the app shell shows a retry screen; never send an existing account to onboarding.
+    router.replace(onboarded || !loaded ? "/dashboard" : "/onboarding");
   });
 
   return (
@@ -139,7 +141,7 @@ export function SignupForm() {
       password: v.password,
       options: { data: { preferred_name: v.name }, emailRedirectTo: `${window.location.origin}/login` },
     });
-    if (err) return setError(t("auth.errors.generic"));
+    if (err) return setError(t(signupErrorKey(err)));
     // Supabase returns a user without identities when the email is already registered
     // (no email is sent, to avoid revealing accounts). Point the person to sign-in instead.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
@@ -305,8 +307,8 @@ export function VerifyEmail() {
     } catch {
       /* ignore */
     }
-    const { onboarded } = await attachSession(data.session);
-    router.replace(onboarded ? "/dashboard" : "/onboarding");
+    const { loaded, onboarded } = await attachSession(data.session);
+    router.replace(onboarded || !loaded ? "/dashboard" : "/onboarding");
   };
 
   const resend = async () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { HealthStore } from "./store";
+import { HealthStore, type StoreStatus, type SyncState } from "./store";
 import { BrowserAdapter } from "./browser-adapter";
 import { emptySnapshot, type CollectionName, type ProfileCollections, type Snapshot } from "./types";
 
@@ -20,12 +20,22 @@ export function useSnapshot(): Snapshot {
   return useSyncExternalStore(s.subscribe, s.getSnapshot, () => SERVER_SNAPSHOT);
 }
 
-export function useStoreStatus(): "loading" | "ready" {
+export function useStoreStatus(): StoreStatus {
   const s = getStore();
   return useSyncExternalStore(
     s.subscribe,
     () => s.status,
     () => "loading" as const,
+  );
+}
+
+/** Cloud save state, for showing "Saving…" / "Not saved" to the user. */
+export function useSyncState(): SyncState {
+  const s = getStore();
+  return useSyncExternalStore(
+    s.subscribe,
+    () => s.sync,
+    () => "idle" as const,
   );
 }
 
